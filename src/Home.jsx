@@ -6,16 +6,17 @@ const STATUSES =[
             {id:`inprogress`, label:`In Progress`},
             {id:`completed`, label:`Completed`},
         ];
-const  CATEGORIES = ['Groceries','Work','Personal','Study'];
+const  CATEGORIES = ['Groceries','Work','Personal','Study','Other'];
 export default function Home(){
 
         const [todos, setTodos] = useState([
-            {id:1, title:"Getting groceries", status:'completed', category:'Groceries'},
-            {id:2, title:'Report Submission', status:'inprogress', category:'Study'},
+            {id:1, title:"Getting groceries", status:'completed', category:'Groceries', description:"Get eggs, milk and flour"},
+            {id:2, title:'Report Submission', status:'inprogress', category:'Study', description:"Final year project submission"},
             {id:3, title:"Gym Session", status:'todo', category:"Personal"},
         ]);
         const [title, setTitle] = useState('');
         const[category, setCategory] = useState(CATEGORIES[0]);
+        const [description, setDescription] = useState('');
 
         const handleAddTodo = (e) =>{
             e.preventDefault();
@@ -24,10 +25,12 @@ export default function Home(){
                 id: Date.now(),
                 title: title.trim(),
                 status: 'todo',
+                description: description.trim(),
                 category,
             };
             setTodos([...todos,newTodo]);
             setTitle('');
+            setDescription('');
         };
 
         const handleStatusChange =(id, newStatus) =>{
@@ -45,10 +48,13 @@ export default function Home(){
         return(
             <div>
             <h2 style={{margin:"10px"}}>Task Board</h2>
-            <form onSubmit={handleAddTodo} style={{display:'flex', gap:'10px', marginBottom:'24px'}}>
+            <form onSubmit={handleAddTodo} style={{display:'flex', gap:'10px', marginBottom:'24px', marginLeft:'24px'}}>
             <input type="text" placeholder="Enter Title" 
                 value={title} onChange={(e)=> setTitle(e.target.value)}
                 style={{padding:'8px'}} />
+            <input type="text" placeholder="Description (Optional)"
+                value={description} onChange={(e)=> setDescription(e.target.value)}
+                style={{padding:"8px"}} />
             <select value={category}
                 onChange={(e)=> setCategory(e.target.value)}
                 style={{padding:'8px'}}>
@@ -66,7 +72,9 @@ export default function Home(){
                             <h3>{col.label}({colTodos.length})</h3>
                             {colTodos.map((todo)=>(
                                 <div key={todo.id} >
-                                    <h4>{todo.title}</h4>
+                                    <h4 style={{}}>{todo.title}</h4>
+                                    <span style={{ padding:"3px", fontSize:"16px"}}>{todo.description}</span>
+                                    <br />
                                     <span>{todo.category}</span>
                                     <br />
                                     <select value={todo.status} 
