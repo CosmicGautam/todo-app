@@ -1,0 +1,110 @@
+import { useEffect, useRef, useState } from "react";
+
+
+const STATUSES =[
+            {id:`todo`, label:`Todo`},
+            {id:`inprogress`, label:`In Progress`},
+            {id:`completed`, label:`Completed`},
+        ];
+const  CATEGORIES = ['Groceries','Work','Personal','Study'];
+export default function Home(){
+
+        const [todos, setTodos] = useState([
+            {id:1, title:"Getting groceries", status:'completed', category:'Groceries'},
+            {id:2, title:'Report Submission', status:'inprogress', category:'Study'},
+            {id:3, title:"Gym Session", status:'todo', category:"Personal"},
+        ]);
+        const [title, setTitle] = useState('');
+        const[category, setCategory] = useState(CATEGORIES[0]);
+
+        const handleAddTodo = (e) =>{
+            e.preventDefault();
+            if(!title.trim()) return;
+            const newTodo ={
+                id: Date.now(),
+                title: title.trim(),
+                status: 'todo',
+                category,
+            };
+            setTodos([...todos,newTodo]);
+            setTitle('');
+        };
+
+        const handleStatusChange =(id, newStatus) =>{
+            setTodos((prevTodos)=>
+                prevTodos.map((todo)=> todo.id === id ? {...todo, status: newStatus}: todo)
+            );
+        };
+
+        const handleDelete = (id)=>{
+            setTodos((prevTodos)=>
+            prevTodos.filter((todo)=> todo.id !== id)
+            );
+        };
+
+        return(
+            <div>
+            <h2 style={{margin:"10px"}}>Task Board</h2>
+            <form onSubmit={handleAddTodo} style={{display:'flex', gap:'10px', marginBottom:'24px'}}>
+            <input type="text" placeholder="Enter Title" 
+                value={title} onChange={(e)=> setTitle(e.target.value)}
+                style={{padding:'8px'}} />
+            <select value={category}
+                onChange={(e)=> setCategory(e.target.value)}
+                style={{padding:'8px'}}>
+                    {CATEGORIES.map((cat)=>(
+                    <option key={cat} value={cat}>{cat}</option>
+                    ))}
+            </select>
+            <button type="submit" >Add Task</button>
+            </form>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
+                {STATUSES.map((col)=>{
+                    const colTodos = todos.filter((todo)=> todo.status === col.id);
+                    return(
+                        <div key={col.id} style={{padding:"10px"}}>
+                            <h3>{col.label}({colTodos.length})</h3>
+                            {colTodos.map((todo)=>(
+                                <div key={todo.id} >
+                                    <h4>{todo.title}</h4>
+                                    <span>{todo.category}</span>
+                                    <br />
+                                    <select value={todo.status} 
+                                    onChange={(e)=> handleStatusChange(todo.id, e.target.value)}
+                                    style={{padding:"5px"}}
+                                    >
+                                        {STATUSES.filter((s)=>{
+                                            if (todo.status==='todo'){
+                                                return s.id==='todo' || s.id === 'inprogress';
+                                            }
+                                            if(todo.status==='inprogress'){
+                                                return s.id==='todo' || s.id === 'inprogress' || s.id === 'completed';
+                                            }
+                                            if(todo.status==='completed'){
+                                                return s.id==='completed';
+                                            }
+                                        })
+                                        .map((s)=>(
+                                            <option key={s.id} value={s.id}>
+                                                {s.label}
+                                            </option>
+                                        ))}
+                                    </select>
+                                    
+                                    {todo.status ==='completed'&&(
+                                    <button type="button" 
+                                    onClick={()=> handleDelete(todo.id)} 
+                                    style={{ margin:"5px", padding:"5px"}}>
+                                        Remove
+                                    </button>
+                                    )}
+                                </div>
+
+                            ))}
+                        </div>
+                    )
+                })}
+            </div>
+            </div>
+        ) 
+}
