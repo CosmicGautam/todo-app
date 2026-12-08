@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import Login from "./auth/Login";
+import Register from "./auth/Register";
 
 
 const STATUSES =[
@@ -48,6 +51,10 @@ export default function Home(){
         return(
             <div>
             <h2 style={{margin:"10px"}}>Task Board</h2>
+            <div style={{display:"flex", margin:"18px", gap:"20px", alignItems:"end"}}>
+                <Link to={"/login"}>Login</Link>
+                <Link to={"/register"}>Register</Link>
+            </div>
             <form onSubmit={handleAddTodo} style={{display:'flex', gap:'10px', marginBottom:'24px', marginLeft:'24px'}}>
             <input type="text" placeholder="Enter Title" 
                 value={title} onChange={(e)=> setTitle(e.target.value)}
