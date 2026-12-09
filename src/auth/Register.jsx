@@ -95,6 +95,9 @@ export default function Register(){
                     />
                 <button type="submit" disabled={loading}>{loading?"Creating Account":"Register"}</button>
             </form>
+            <div>
+                <p>Already have an account?<a href="/login">Login</a></p>
+            </div>
         </div>
     )
 }

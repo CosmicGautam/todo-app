@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../AuthContext";
 import { supabase } from "../supabaseClient";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 export default function Login(){
     const [formData, setFormData] = useState({
         email:"",
@@ -9,7 +9,7 @@ export default function Login(){
     });
     const [error, setError] =useState("");
     const [loading, setLoading] = useState(false);
-
+    
     const {login:authLogin} = useAuth();
     const navigate = useNavigate();
     const location = useLocation();
@@ -64,6 +64,9 @@ export default function Login(){
                     />
                     <button type="submit" disabled={loading}>{loading?"Logging In..":"Log In"}</button>
                 </form>
+                <div>
+                    <p>Don't have an account?<a href="/register">Register</a> </p>
+                </div>
             </div>
         </>
     )
