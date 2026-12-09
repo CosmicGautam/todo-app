@@ -86,9 +86,10 @@ export default function Register(){
                     />
                 <input
                     type="password"
-                    name="confirmpassword"
+                    name="confirmPassword"
                     placeholder="Re-enter Password"
                     value={formData.confirmPassword}
+                    onChange={handleChange}
                     required
                     />
                 <button type="submit" disabled={loading}>{loading?"Creating Account":"Register"}</button>
