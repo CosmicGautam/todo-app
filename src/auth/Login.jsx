@@ -1,5 +1,6 @@
 import { useState } from "react";
-
+import { useAuth } from "../AuthContext";
+import { supabase } from "../supabaseClient";
 export default function Login(){
     const [formData, setFormData] = useState({
         email:"",
@@ -23,7 +24,9 @@ export default function Login(){
         setLoading(true);
 
         try{
-            const data = await login(formData.email, formData.password);
+            const data = await supabase.auth.signInWithPassword({
+                email: formData.email, 
+                password: formData.password});
             console.log("Login Successful",data);
             authLogin(data);
         }catch(err){
@@ -53,7 +56,7 @@ export default function Login(){
                         onChange={handleChange}
                         required
                     />
-                    <button type="submit" disabled={laoding}>{loading?"Logging In..":"Log In"}</button>
+                    <button type="submit" disabled={loading}>{loading?"Logging In..":"Log In"}</button>
                 </form>
             </div>
         </>

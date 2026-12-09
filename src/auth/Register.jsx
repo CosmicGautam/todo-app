@@ -1,5 +1,6 @@
 import { useState } from "react";
-
+import { useAuth } from "../AuthContext";
+import { supabase } from "../supabaseClient";
 export default function Register(){
     const [formData, setFormData] = useState({
         name:"",
@@ -32,13 +33,20 @@ export default function Register(){
         }
         setLoading(true);
         try{
-            const data = await(Register)({
-                name: formData.name,
+            const {data, error: signUpError} = await supabase.auth.signUp({
                 email: formData.email,
                 password: formData.password,
+                options:{
+                    data:{
+                        full_name: formData.name
+                    },
+                },
             });
+            if(signUpError){
+                throw signUpError;
+            }
             console.log("Registration Successful",data);
-            authLogin(data);
+            authLogin?.(data);
         }catch(err){
             console.error("Registration Failed",err);
             setError(err.message || "Please Try Again");
@@ -51,7 +59,7 @@ export default function Register(){
     return(
         <div>
             <h2>Create Account</h2>
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} style={{display:"flex"}}>
                 <input 
                     type="text"
                     name="name"
