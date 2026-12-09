@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useRef, useState} from "react";
+import { Link, replace } from "react-router-dom";
 import Login from "./auth/Login";
 import Register from "./auth/Register";
-
+import { useAuth } from "./AuthContext";
+import { useNavigate } from "react-router-dom";
 
 const STATUSES =[
             {id:`todo`, label:`Todo`},
@@ -20,6 +21,13 @@ export default function Home(){
         const [title, setTitle] = useState('');
         const[category, setCategory] = useState(CATEGORIES[0]);
         const [description, setDescription] = useState('');
+        const {user, profile, logout} = useAuth();
+        const navigate = useNavigate();
+
+        const handleLogout= async() =>{
+            await logout();
+            navigate("/login", {replace:true});
+        };
 
         const handleAddTodo = (e) =>{
             e.preventDefault();
@@ -50,11 +58,10 @@ export default function Home(){
 
         return(
             <div>
+                <h1>Welcome, {profile?.username || user?.email}</h1>
+                <button onClick={handleLogout}>Log Out</button>
             <h2 style={{margin:"10px"}}>Task Board</h2>
-            <div style={{display:"flex", margin:"18px", gap:"20px", alignItems:"end"}}>
-                <Link to={"/login"}>Login</Link>
-                <Link to={"/register"}>Register</Link>
-            </div>
+
             <form onSubmit={handleAddTodo} style={{display:'flex', gap:'10px', marginBottom:'24px', marginLeft:'24px'}}>
             <input type="text" placeholder="Enter Title" 
                 value={title} onChange={(e)=> setTitle(e.target.value)}

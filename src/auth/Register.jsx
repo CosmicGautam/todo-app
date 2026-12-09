@@ -34,11 +34,11 @@ export default function Register(){
         setLoading(true);
         try{
             const {data, error: signUpError} = await supabase.auth.signUp({
-                email: formData.email,
+                email: formData.email.trim(),
                 password: formData.password,
                 options:{
                     data:{
-                        full_name: formData.name
+                        full_name: formData.name.trim()
                     },
                 },
             });
@@ -59,7 +59,8 @@ export default function Register(){
     return(
         <div>
             <h2>Create Account</h2>
-            <form onSubmit={handleSubmit} style={{display:"flex"}}>
+            {error && <p role="alert">{error}</p>}
+            <form onSubmit={handleSubmit} style={{display:"flex", flexDirection:"column"}}>
                 <input 
                     type="text"
                     name="name"

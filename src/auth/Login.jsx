@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../AuthContext";
 import { supabase } from "../supabaseClient";
+import { useLocation, useNavigate } from "react-router-dom";
 export default function Login(){
     const [formData, setFormData] = useState({
         email:"",
@@ -10,6 +11,9 @@ export default function Login(){
     const [loading, setLoading] = useState(false);
 
     const {login:authLogin} = useAuth();
+    const navigate = useNavigate();
+    const location = useLocation();
+    const from = location.state?.from?.pathname || '/';
 
     const handleChange = (e) =>{
         setFormData({
@@ -25,21 +29,23 @@ export default function Login(){
 
         try{
             const data = await supabase.auth.signInWithPassword({
-                email: formData.email, 
-                password: formData.password});
+                email: formData.email.trim(), 
+                password: formData.password
+            });
             console.log("Login Successful",data);
-            authLogin(data);
+            authLogin?.(data);
+            navigate(from, {replace: true});
         }catch(err){
-            console.error("Error Logging In ", err);
             setError(err.message || "Invalid Credentials");
         }finally{
             setLoading(false);
         }
-    }
+    };
 
     return(
         <>
             <h1>Login</h1>
+            {error && <p role="alert">{error}</p>}
             <div>
                 <form onSubmit={handleSubmit}>
                     <input
