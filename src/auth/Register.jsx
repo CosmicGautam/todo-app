@@ -93,7 +93,9 @@ export default function Register(){
                     onChange={handleChange}
                     required
                     />
-                <button type="submit" disabled={loading}>{loading?"Creating Account":"Register"}</button>
+                    <div>
+                        <button type="submit" disabled={loading}>{loading?"Creating Account":"Register"}</button>
+                    </div>
             </form>
             <div>
                 <p>Already have an account?<a href="/login">Login</a></p>

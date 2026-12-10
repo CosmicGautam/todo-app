@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState} from "react";
-import { Link, replace } from "react-router-dom";
-import Login from "./auth/Login";
-import Register from "./auth/Register";
 import { useAuth } from "./AuthContext";
 import { useNavigate } from "react-router-dom";
+import { fetchTodos, createTodo, deleteTodo, updateTodo } from "./services/todoService";
 
 const STATUSES =[
             {id:`todo`, label:`Todo`},
@@ -11,49 +9,104 @@ const STATUSES =[
             {id:`completed`, label:`Completed`},
         ];
 const  CATEGORIES = ['Groceries','Work','Personal','Study','Other'];
-export default function Home(){
+export default function Home(){    
 
-        const [todos, setTodos] = useState([
-            {id:1, title:"Getting groceries", status:'completed', category:'Groceries', description:"Get eggs, milk and flour"},
-            {id:2, title:'Report Submission', status:'inprogress', category:'Study', description:"Final year project submission"},
-            {id:3, title:"Gym Session", status:'todo', category:"Personal"},
-        ]);
+        const [todos, setTodos] = useState([]);
         const [title, setTitle] = useState('');
         const[category, setCategory] = useState(CATEGORIES[0]);
         const [description, setDescription] = useState('');
         const {user, profile, logout} = useAuth();
         const navigate = useNavigate();
+        const [loading, setLoading] = useState(true);
+        const [submitting, setSubmitting] = useState(false);
+        const [error,setError] =useState(""); 
+
+        useEffect(()=>{
+            if(!user?.id){
+                setTodos([]);
+                setLoading(false);
+                return;
+            }
+
+            let active = true;
+            setLoading(true);
+            setError("");
+
+            fetchTodos(user.id)
+            .then((rows)=>{
+                console.log("Fetched todos", rows);
+                if(active) setTodos(rows);
+            })
+            .catch((err) =>{
+                console.error("Error:", err);
+                if(active) setError(err.message || "Failed to load todos");
+            })
+            .finally(()=>{
+                if(active) setLoading(false);
+            })
+        },[user?.id]);
+
+
 
         const handleLogout= async() =>{
             await logout();
             navigate("/login", {replace:true});
         };
 
-        const handleAddTodo = (e) =>{
+        const handleAddTodo = async (e) =>{
             e.preventDefault();
             if(!title.trim()) return;
-            const newTodo ={
-                id: Date.now(),
-                title: title.trim(),
-                status: 'todo',
-                description: description.trim(),
-                category,
-            };
-            setTodos([...todos,newTodo]);
-            setTitle('');
-            setDescription('');
+            setSubmitting(true);
+            setError("");
+            try{
+                const newTodo = await createTodo( {
+                    userId: user?.id,
+                    title,
+                    status: 'todo',
+                    description,
+                    category,
+                });
+                setTodos((prev)=>[newTodo,...prev]);
+                setTitle('');
+                setDescription('');
+            }catch(err){
+                setError(err.message || "Failed to create todo")
+            }finally{
+                setSubmitting(false);
+            }
         };
 
-        const handleStatusChange =(id, newStatus) =>{
+        const handleStatusChange = async (id, newStatus) =>{
+            if(!user?.id) return;
+            setError("");
+            const previousTodos = todos;
             setTodos((prevTodos)=>
                 prevTodos.map((todo)=> todo.id === id ? {...todo, status: newStatus}: todo)
             );
+            try{
+                const updated =  await updateTodo(id, user.id, {status: newStatus});
+                setTodos((prevTodos)=>
+                prevTodos.map((todo)=>(todo.id === id ? updated:todo))
+                );
+            }catch(err){
+                setTodos(previousTodos);
+                setError(err.message || "Failed to update status")
+            }
         };
 
-        const handleDelete = (id)=>{
+        const handleDelete = async (id)=>{
+            if (!user?.id) return;
+            setError("");
+            const previousTodos = todos; 
             setTodos((prevTodos)=>
             prevTodos.filter((todo)=> todo.id !== id)
             );
+            try{
+                await deleteTodo(id,user.id);
+            }catch(err){
+                setTodos(previousTodos);
+                setError(err.messsage || "Failed to delete todo")
+            }
         };
 
         return(
@@ -64,10 +117,12 @@ export default function Home(){
 
             <form onSubmit={handleAddTodo} style={{display:'flex', gap:'10px', marginBottom:'24px', marginLeft:'24px'}}>
             <input type="text" placeholder="Enter Title" 
-                value={title} onChange={(e)=> setTitle(e.target.value)}
+                value={title} 
+                onChange={(e)=> setTitle(e.target.value)}
                 style={{padding:'8px'}} />
             <input type="text" placeholder="Description (Optional)"
-                value={description} onChange={(e)=> setDescription(e.target.value)}
+                value={description} 
+                onChange={(e)=> setDescription(e.target.value)}
                 style={{padding:"8px"}} />
             <select value={category}
                 onChange={(e)=> setCategory(e.target.value)}
@@ -76,8 +131,12 @@ export default function Home(){
                     <option key={cat} value={cat}>{cat}</option>
                     ))}
             </select>
-            <button type="submit" >Add Task</button>
+            <button type="submit">Add Task</button>
             </form>
+
+            {loading ? (
+                <p>Loading tasks...</p>):(
+
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
                 {STATUSES.map((col)=>{
                     const colTodos = todos.filter((todo)=> todo.status === col.id);
@@ -127,6 +186,7 @@ export default function Home(){
                     )
                 })}
             </div>
-            </div>
+            )}
+        </div>
         ) 
 }
