@@ -43,10 +43,11 @@ export default function Login(){
         setLoading(true);
         // triggerLogin({email,password});
         try{
-            const data = await supabase.auth.signInWithPassword({
+            const {data, error} = await supabase.auth.signInWithPassword({
                 email: formData.email.trim(), 
                 password: formData.password
             });
+            if(error) throw error;
             console.log("Login Successful",data);
             authLogin?.(data);
             navigate(from, {replace: true});

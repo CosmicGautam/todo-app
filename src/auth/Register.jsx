@@ -46,7 +46,7 @@ export default function Register(){
                 throw signUpError;
             }
             console.log("Registration Successful",data);
-            authLogin?.(data);
+            authLogin?.(data.data);
         }catch(err){
             console.error("Registration Failed",err);
             setError(err.message || "Please Try Again");
